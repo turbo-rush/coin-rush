@@ -3,10 +3,10 @@ import KingdomScene from "./KingdomScene";
 
 type Mode = "menu" | "practice" | "ai";
 type Side = { base: number; energy: number; ultimate: number; gold: number; shield: number; shieldUntil: number; shieldReady: number; empReady: number; raidReady: number };
-type Session = { mode: Mode; player: Side; enemy: Side; seconds: number; actions: number; damage: number; blocked: number; mined: number; log: string[]; result: "playing" | "win" | "loss" | "draw" };
+type Session = { mode: Mode; player: Side; enemy: Side; seconds: number; actions: number; damage: number; blocked: number; mined: number; log: string[]; result: "playing" | "win" | "loss" | "draw"; effect: "attack" | "shield" | "magic" | "mine" | null };
 
 const freshSide = (): Side => ({ base: 1000, energy: 100, ultimate: 0, gold: 0, shield: 0, shieldUntil: 0, shieldReady: 0, empReady: 0, raidReady: 0 });
-const freshSession = (mode: Mode): Session => ({ mode, player: { ...freshSide(), ultimate: mode === "practice" ? 100 : 0 }, enemy: freshSide(), seconds: 300, actions: 0, damage: 0, blocked: 0, mined: 0, log: ["Training simulation started. No Ranked points are at stake."], result: "playing" });
+const freshSession = (mode: Mode): Session => ({ mode, player: { ...freshSide(), ultimate: mode === "practice" ? 100 : 0 }, enemy: freshSide(), seconds: 300, actions: 0, damage: 0, blocked: 0, mined: 0, log: ["Training simulation started. No Ranked points are at stake."], result: "playing", effect: null });
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 
 export default function SoloTraining() {
@@ -20,7 +20,7 @@ export default function SoloTraining() {
     const timer = window.setInterval(() => {
       setSession((current) => {
         if (!current || current.result !== "playing") return current;
-        const next = { ...current, player: { ...current.player, energy: clamp(current.player.energy + 2, 0, 100), ultimate: clamp(current.player.ultimate + 0.4, 0, 100) }, enemy: { ...current.enemy, energy: clamp(current.enemy.energy + (difficulty === "hard" ? 5 : difficulty === "normal" ? 4 : 3), 0, 100), ultimate: clamp(current.enemy.ultimate + (difficulty === "hard" ? 0.7 : 0.5), 0, 100) }, log: [...current.log] };
+        const next = { ...current, effect: null, player: { ...current.player, energy: clamp(current.player.energy + 2, 0, 100), ultimate: clamp(current.player.ultimate + 0.4, 0, 100) }, enemy: { ...current.enemy, energy: clamp(current.enemy.energy + (difficulty === "hard" ? 5 : difficulty === "normal" ? 4 : 3), 0, 100), ultimate: clamp(current.enemy.ultimate + (difficulty === "hard" ? 0.7 : 0.5), 0, 100) }, log: [...current.log] };
         next.seconds = current.mode === "ai" ? Math.max(0, current.seconds - 1) : current.seconds;
         if (current.mode === "practice") return next;
         const enemy = next.enemy;
@@ -64,7 +64,7 @@ export default function SoloTraining() {
   function act(action: "mine" | "emp" | "shield" | "raid" | "ultimate") {
     setSession((current) => {
       if (!current || current.result !== "playing") return current;
-      const next: Session = { ...current, player: { ...current.player }, enemy: { ...current.enemy }, log: [...current.log] };
+      const next: Session = { ...current, player: { ...current.player }, enemy: { ...current.enemy }, log: [...current.log], effect: action === "mine" ? "mine" : action === "shield" ? "shield" : action === "emp" || action === "ultimate" ? "magic" : "attack" };
       const p = next.player;
       const now = 300 - next.seconds;
       let damage = 0;
@@ -130,7 +130,7 @@ export default function SoloTraining() {
           {s.mode === "ai" && <div className="solo-bars"><span>TIME {time}</span><span>AI ENERGY {Math.floor(s.enemy.energy)} · ULT {Math.floor(s.enemy.ultimate)}</span></div>}
           <div className="solo-kingdom-battle">
             <div className="solo-kingdom-status"><span>♜ YOUR KEEP <b>{s.player.base} HP</b></span><span>{s.mode === "ai" ? "♜ RIVAL KEEP" : "🎯 TRAINING TARGET"} <b>{s.enemy.base} HP</b></span></div>
-            <KingdomScene variant={s.mode === "ai" ? "battle" : "training"} compact />
+            <KingdomScene variant={s.mode === "ai" ? "battle" : "training"} compact effect={s.effect} />
             <div className="solo-kingdom-status solo-shield-status"><span>{s.player.shield > 0 ? `🛡 ROYAL WARD ${s.player.shield}` : "YOUR ROYAL GUARD"}</span><span>{s.enemy.shield > 0 ? `🛡 ENEMY WARD ${s.enemy.shield}` : (s.mode === "ai" ? "RIVAL ROYAL GUARD" : "PRACTICE DUMMY")}</span></div>
           </div>
           <p>YOUR ENERGY {Math.floor(s.player.energy)}/100 · ULTIMATE {Math.floor(s.player.ultimate)}/100 · GOLD {s.player.gold} · SHIELD {s.player.shield}</p>
