@@ -6,16 +6,18 @@ export default function KingdomScene({ variant = "kingdom", compact = false, eff
     <div className={`kingdom-scene kingdom-scene-${variant} ${compact ? "kingdom-scene-compact" : ""} ${effect ? `kingdom-effect-${effect}` : ""}`} role="img" aria-label="Isometric medieval kingdom with castles, towers, troops and resource buildings">
       <svg viewBox="0 0 800 460" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <linearGradient id="land" x2="0" y2="1"><stop stopColor="#98744a"/><stop offset="1" stopColor="#4c4935"/></linearGradient>
-          <linearGradient id="stone" x2="1" y2="1"><stop stopColor="#c9b58a"/><stop offset="1" stopColor="#625b4d"/></linearGradient>
-          <linearGradient id="blue" x2="1" y2="1"><stop stopColor="#7eafd0"/><stop offset="1" stopColor="#294b70"/></linearGradient>
-          <linearGradient id="red" x2="1" y2="1"><stop stopColor="#d88b68"/><stop offset="1" stopColor="#713a32"/></linearGradient>
-          <linearGradient id="gold" x2="0" y2="1"><stop stopColor="#ffe5a0"/><stop offset="1" stopColor="#a96c26"/></linearGradient>
+          <linearGradient id="land" x2="0" y2="1"><stop stopColor="#456b8a"/><stop offset="1" stopColor="#172b43"/></linearGradient>
+          <linearGradient id="stone" x2="1" y2="1"><stop stopColor="#c5d5e5"/><stop offset="1" stopColor="#536b88"/></linearGradient>
+          <linearGradient id="blue" x2="1" y2="1"><stop stopColor="#8dcfff"/><stop offset="1" stopColor="#28517f"/></linearGradient>
+          <linearGradient id="red" x2="1" y2="1"><stop stopColor="#db8b83"/><stop offset="1" stopColor="#702f48"/></linearGradient>
+          <linearGradient id="gold" x2="0" y2="1"><stop stopColor="#fff0bd"/><stop offset="1" stopColor="#b47b35"/></linearGradient>
           <filter id="shadow"><feGaussianBlur stdDeviation="7"/></filter>
           <pattern id="tiles" width="44" height="34" patternUnits="userSpaceOnUse"><path d="M0 0L22 17 44 0M0 34L22 17 44 34" fill="none" stroke="#e4c58c" strokeOpacity=".12" strokeWidth="1"/></pattern>
         </defs>
-        <rect width="800" height="460" fill="#242a26"/>
+        <rect width="800" height="460" fill="#101e32"/>
         <path d="M0 0H800V460H0Z" fill="url(#land)"/>
+        <path d="M0 0L175 92 320 35 505 105 690 38 800 78V0Z" fill="#a9d8f5" opacity=".09"/>
+        <path d="M0 0L175 92 320 35 505 105 690 38 800 78V0Z" fill="none" stroke="#b8e3ff" strokeOpacity=".16" strokeWidth="3"/>
         <path d="M0 0L800 0 800 75 590 120 340 70 0 145Z" fill="#34443b"/>
         <path d="M0 370L230 260 430 300 800 180V460H0Z" fill="#5e503a"/>
         <path d="M0 0L800 0 800 460 0 460Z" fill="url(#tiles)"/>
