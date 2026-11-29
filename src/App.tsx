@@ -6,6 +6,7 @@ import KingdomScene from "./KingdomScene";
 
 type Tab = "empire" | "battle" | "solo" | "ranking" | "social";
 type LeaderboardProfile = { id: string; username: string; rating: number; wins: number; losses: number };
+type AllianceInfo = { alliance_id: string; alliance_name: string; invite_code: string; member_count: number; member_role: "leader" | "member" };
 type BuildingKey = "castleLevel" | "farmLevel" | "barracksLevel" | "wallLevel" | "forgeLevel";
 type TroopKey = "swordsmen" | "archers" | "knights";
 type Save = {
@@ -59,6 +60,11 @@ export default function App() {
   const [leaderboard, setLeaderboard] = useState<LeaderboardProfile[]>([]);
   const [leaderboardLoading, setLeaderboardLoading] = useState(false);
   const [leaderboardError, setLeaderboardError] = useState("");
+  const [alliance, setAlliance] = useState<AllianceInfo | null>(null);
+  const [allianceName, setAllianceName] = useState("");
+  const [allianceCode, setAllianceCode] = useState("");
+  const [allianceBusy, setAllianceBusy] = useState(false);
+  const [allianceError, setAllianceError] = useState("");
 
   const baseProduction = save.mineLevel * 3 + save.robotLevel * 5 + save.researchLevel * 2 + save.farmLevel * 2 + save.territoryLevel * 4;
   const production = baseProduction * (rushActive ? 2 : 1);
@@ -154,6 +160,52 @@ export default function App() {
     void loadLeaderboard(client);
     return () => { cancelled = true; };
   }, [tab, authStatus]);
+
+  useEffect(() => {
+    if (tab !== "social" || authStatus !== "online" || !supabase) return;
+    let cancelled = false;
+    void supabase.rpc("get_my_alliance").then(({ data, error }) => {
+      if (cancelled) return;
+      if (error) { setAllianceError(error.message); return; }
+      const result = Array.isArray(data) ? data[0] : data;
+      setAlliance((result as AllianceInfo | undefined) ?? null);
+    });
+    return () => { cancelled = true; };
+  }, [tab, authStatus]);
+
+  async function runAllianceAction(action: "create" | "join" | "leave") {
+    if (!supabase || authStatus !== "online" || allianceBusy) return;
+    setAllianceBusy(true);
+    setAllianceError("");
+    const response = action === "create"
+      ? await supabase.rpc("create_alliance", { p_name: allianceName })
+      : action === "join"
+        ? await supabase.rpc("join_alliance", { p_invite_code: allianceCode })
+        : await supabase.rpc("leave_alliance");
+    setAllianceBusy(false);
+    if (response.error) { setAllianceError(response.error.message); return; }
+    if (action === "leave") {
+      setAlliance(null);
+      setAllianceError("");
+      setNotice("You have left your royal alliance.");
+    } else {
+      const result = Array.isArray(response.data) ? response.data[0] : response.data;
+      if (result) setAlliance(result as AllianceInfo);
+      setAllianceName("");
+      setAllianceCode("");
+      setNotice(action === "create" ? "Your royal alliance has been founded!" : "You joined the alliance!");
+    }
+  }
+
+  async function copyAllianceCode() {
+    if (!alliance?.invite_code) return;
+    try {
+      await navigator.clipboard.writeText(alliance.invite_code);
+      setNotice("Alliance invite code copied.");
+    } catch {
+      setAllianceError("Could not copy the code. Please select it manually.");
+    }
+  }
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -307,7 +359,12 @@ export default function App() {
 
       {tab === "ranking" && <section className="feature-page"><KingdomScene variant="ranking" compact /><span className="section-kicker">SEASON ZERO</span><h2>Hall of Lords</h2><p>The strongest rulers of the realm, ranked by live server rating.</p>{leaderboardLoading && <div className="notice-card">Loading global leaderboard...</div>}{leaderboardError && <div className="notice-card">{leaderboardError}</div>}{!leaderboardLoading && !leaderboardError && leaderboard.length > 0 && <><div className="rank-preview"><span>YOUR CURRENT RANK</span><strong>{(() => { const index = leaderboard.findIndex((player) => player.id === currentUserId); return index >= 0 ? `#${index + 1}` : "NOT IN TOP 20"; })()}</strong><small>{leaderboard.find((player) => player.id === currentUserId)?.username ?? "Your profile is outside the top 20"} · Rating {leaderboard.find((player) => player.id === currentUserId)?.rating ?? "—"}</small></div><div className="leaderboard-list">{leaderboard.map((player, index) => <div className={player.id === currentUserId ? "rank-row current-player" : "rank-row"} key={player.id}><span>{String(index + 1).padStart(2, "0")}</span><b>{player.username}{player.id === currentUserId ? " (YOU)" : ""}<small>{player.wins} W · {player.losses} L</small></b><strong>{player.rating.toLocaleString("en-US")} RP</strong></div>)}</div></>}{!leaderboardLoading && !leaderboardError && leaderboard.length === 0 && <div className="notice-card">No player profiles found yet. Your profile will appear here once it is available.</div>}{authStatus !== "online" && <div className="notice-card">Connect to your online profile to view the live leaderboard.</div>}</section>}
 
-      {tab === "social" && <section className="feature-page"><KingdomScene variant="social" compact /><span className="section-kicker">FORM AN ALLIANCE</span><h2>Unite the kingdoms</h2><p>Invite allies, forge a royal alliance and compete for the richest territories.</p><div className="mode-card"><div className="mode-icon">🛡️</div><div><h3>Royal Alliances</h3><p>Unite your banners and climb the realm rankings</p></div><span className="coming-tag">NEXT STAGE</span></div><div className="mode-card"><div className="mode-icon">🎁</div><div><h3>Invite friends</h3><p>Referral rewards and crew bonuses</p></div><span className="coming-tag">NEXT STAGE</span></div></section>}
+      {tab === "social" && <section className="feature-page"><KingdomScene variant="social" compact /><span className="section-kicker">ROYAL DIPLOMACY</span><h2>Royal Alliances</h2><p>Found a house, invite other rulers with a code, or join an existing alliance.</p>
+        {authStatus !== "online" && <div className="notice-card">Connect your online profile to create or join an alliance.</div>}
+        {allianceError && <div className="notice-card" role="alert">{allianceError}</div>}
+        {alliance ? <div className="alliance-dashboard"><div className="alliance-banner"><span>🛡️</span><div><small>YOUR ROYAL HOUSE</small><strong>{alliance.alliance_name}</strong></div><b>{alliance.member_count} MEMBERS</b></div><div className="alliance-invite"><small>INVITATION CODE</small><strong>{alliance.invite_code}</strong><button className="kingdom-build-button" onClick={() => void copyAllianceCode()}>COPY INVITE CODE</button></div><div className="alliance-role"><span>YOUR ROLE</span><strong>{alliance.member_role.toUpperCase()}</strong></div><button className="alliance-leave-button" onClick={() => void runAllianceAction("leave")} disabled={allianceBusy}>{allianceBusy ? "PLEASE WAIT..." : "LEAVE ALLIANCE"}</button></div>
+        : <div className="alliance-entry-grid"><article className="alliance-entry-card"><div className="mode-icon">🏰</div><h3>Found an alliance</h3><p>Become its leader and invite your friends.</p><input value={allianceName} onChange={(event) => setAllianceName(event.target.value)} maxLength={24} placeholder="Alliance name (3–24 chars)" /><button className="ranked-search-button" onClick={() => void runAllianceAction("create")} disabled={allianceBusy || authStatus !== "online" || allianceName.trim().length < 3}>{allianceBusy ? "WORKING..." : "FOUND ALLIANCE"}</button></article><article className="alliance-entry-card"><div className="mode-icon">🤝</div><h3>Join an alliance</h3><p>Enter an invite code from another ruler.</p><input value={allianceCode} onChange={(event) => setAllianceCode(event.target.value.toUpperCase().slice(0,8))} maxLength={8} placeholder="8-character invite code" /><button className="ranked-search-button" onClick={() => void runAllianceAction("join")} disabled={allianceBusy || authStatus !== "online" || allianceCode.trim().length !== 8}>{allianceBusy ? "WORKING..." : "JOIN ALLIANCE"}</button></article></div>}
+        <div className="notice-card">Alliance membership and invite codes are stored and validated by Supabase. Each player can belong to one alliance at a time.</div></section>}
 
       <div className="toast" role="status">{notice}</div>
       <nav className="bottom-nav" aria-label="Main navigation">{tabs.map((item) => <button key={item.id} className={tab === item.id ? "nav-item active" : "nav-item"} onClick={() => setTab(item.id)}><span>{item.icon}</span><small>{item.label}</small></button>)}</nav>
