@@ -13,6 +13,7 @@ type Save = {
   robotLevel: number; researchLevel: number; powerLevel: number;
   castleLevel: number; farmLevel: number; barracksLevel: number; wallLevel: number; forgeLevel: number;
   swordsmen: number; archers: number; knights: number;
+  territoryLevel: number; dailyMined: number; dailyClaimed: boolean; dailyKey: string;
   totalMined: number; lastSeen: number;
 };
 
@@ -21,7 +22,7 @@ const defaults: Save = {
   coins: 250, energy: 100, mineLevel: 1, tapPower: 1,
   robotLevel: 0, researchLevel: 0, powerLevel: 0,
   castleLevel: 1, farmLevel: 1, barracksLevel: 1, wallLevel: 1, forgeLevel: 0,
-  swordsmen: 10, archers: 5, knights: 0, totalMined: 0, lastSeen: Date.now()
+  swordsmen: 10, archers: 5, knights: 0, territoryLevel: 0, dailyMined: 0, dailyClaimed: false, dailyKey: new Date().toISOString().slice(0, 10), totalMined: 0, lastSeen: Date.now()
 };
 
 const fmt = (value: number) => Math.floor(value).toLocaleString("en-US");
@@ -32,11 +33,14 @@ function readSave(): Save {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return defaults;
     const parsed = { ...defaults, ...(JSON.parse(raw) as Partial<Save>) };
+    const today = new Date().toISOString().slice(0, 10);
+    if (parsed.dailyKey !== today) { parsed.dailyKey = today; parsed.dailyMined = 0; parsed.dailyClaimed = false; }
     const awaySeconds = Math.min(8 * 60 * 60, Math.max(0, Math.floor((Date.now() - parsed.lastSeen) / 1000)));
-    const offlineRate = parsed.mineLevel * 3 + parsed.robotLevel * 5 + parsed.researchLevel * 2 + parsed.farmLevel * 2;
+    const offlineRate = parsed.mineLevel * 3 + parsed.robotLevel * 5 + parsed.researchLevel * 2 + parsed.farmLevel * 2 + parsed.territoryLevel * 4;
     return {
       ...parsed,
       coins: parsed.coins + offlineRate * awaySeconds,
+      dailyMined: parsed.dailyMined + offlineRate * awaySeconds,
       energy: Math.min(100 + parsed.powerLevel * 20, parsed.energy + awaySeconds * (1 + parsed.powerLevel)),
       lastSeen: Date.now()
     };
@@ -56,10 +60,11 @@ export default function App() {
   const [leaderboardLoading, setLeaderboardLoading] = useState(false);
   const [leaderboardError, setLeaderboardError] = useState("");
 
-  const baseProduction = save.mineLevel * 3 + save.robotLevel * 5 + save.researchLevel * 2 + save.farmLevel * 2;
+  const baseProduction = save.mineLevel * 3 + save.robotLevel * 5 + save.researchLevel * 2 + save.farmLevel * 2 + save.territoryLevel * 4;
   const production = baseProduction * (rushActive ? 2 : 1);
   const energyCap = 100 + save.powerLevel * 20;
-  const combatPower = save.mineLevel * 15 + save.robotLevel * 20 + save.researchLevel * 15 + save.powerLevel * 10 + save.castleLevel * 100 + save.barracksLevel * 35 + save.wallLevel * 20 + save.forgeLevel * 40 + save.swordsmen * 4 + save.archers * 5 + save.knights * 12;
+  const combatPower = save.mineLevel * 15 + save.robotLevel * 20 + save.researchLevel * 15 + save.powerLevel * 10 + save.castleLevel * 100 + save.barracksLevel * 35 + save.wallLevel * 20 + save.forgeLevel * 40 + save.swordsmen * 4 + save.archers * 5 + save.knights * 12 + save.territoryLevel * 75;
+  const territoryCost = Math.floor(1500 * Math.pow(2.15, save.territoryLevel));
   const tapReward = save.tapPower * 5 + save.researchLevel;
   const upgrades = [
     { id: "mine", name: "Royal Gold Mine", detail: "Expand the kingdom treasury", icon: "⛏️", level: save.mineLevel, cost: costFor(100, save.mineLevel - 1, 1.55) },
@@ -154,13 +159,14 @@ export default function App() {
     const timer = window.setInterval(() => {
       setSave((current) => ({
         ...current,
-        coins: current.coins + (current.mineLevel * 3 + current.robotLevel * 5 + current.researchLevel * 2 + current.farmLevel * 2) * (rushActive ? 2 : 1),
+        coins: current.coins + (current.mineLevel * 3 + current.robotLevel * 5 + current.researchLevel * 2 + current.farmLevel * 2 + current.territoryLevel * 4) * (rushActive ? 2 : 1),
+        dailyMined: current.dailyMined + (current.mineLevel * 3 + current.robotLevel * 5 + current.researchLevel * 2 + current.farmLevel * 2 + current.territoryLevel * 4) * (rushActive ? 2 : 1),
         energy: Math.min(100 + current.powerLevel * 20, current.energy + 1 + current.powerLevel),
         lastSeen: Date.now(),
       }));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [rushActive]);
 
   useEffect(() => {
     localStorage.setItem(SAVE_KEY, JSON.stringify(save));
@@ -177,6 +183,7 @@ export default function App() {
       ...current,
       coins: current.coins + current.tapPower * 5 + current.researchLevel,
       totalMined: current.totalMined + current.tapPower * 5 + current.researchLevel,
+      dailyMined: current.dailyMined + current.tapPower * 5 + current.researchLevel,
       energy: Math.max(0, current.energy - 2),
     }));
     setNotice(`+${tapReward} coins mined!`);
@@ -224,6 +231,19 @@ export default function App() {
     setNotice(`${unit.name} recruited. Your army grows stronger!`);
   }
 
+  function expandTerritory() {
+    if (save.castleLevel < 2) { setNotice("Upgrade the Crown Keep to level 2 before claiming new lands."); return; }
+    if (save.coins < territoryCost) { setNotice("Not enough gold to claim this territory."); return; }
+    setSave((current) => ({ ...current, coins: current.coins - territoryCost, territoryLevel: current.territoryLevel + 1 }));
+    setNotice("New lands claimed! Your realm gains +4 gold per second.");
+  }
+
+  function claimDailyReward() {
+    if (save.dailyClaimed || save.dailyMined < 1200) return;
+    setSave((current) => ({ ...current, coins: current.coins + 500, dailyClaimed: true }));
+    setNotice("Daily royal bounty claimed: +500 gold!");
+  }
+
   function activateRush() {
     if (save.energy < 25 || rushActive) {
       setNotice(rushActive ? "Rush Overdrive is already active." : "You need 25 vitality to proclaim a Golden Age.");
@@ -265,6 +285,12 @@ export default function App() {
 
         <section className="section-heading kingdom-section-heading"><div><span className="section-kicker">DEFEND THE CROWN</span><h2>Royal army</h2></div><span className="tiny-tag">{save.swordsmen + save.archers + save.knights} TROOPS</span></section>
         <section className="kingdom-army-panel"><div className="kingdom-army-summary"><div><span>ARMY STRENGTH</span><strong>⚔ {fmt(save.swordsmen * 4 + save.archers * 5 + save.knights * 12)}</strong></div><div><span>KINGDOM POWER</span><strong>{fmt(combatPower)}</strong></div><div><span>REGIMENTS</span><strong>{save.swordsmen + save.archers + save.knights}</strong></div></div><div className="kingdom-troop-list">{army.map((unit) => <article className="kingdom-troop-card" key={unit.key}><div className="kingdom-troop-icon">{unit.icon}</div><div className="kingdom-troop-info"><strong>{unit.name}</strong><small>{unit.count} recruited · +{unit.power} CP each</small></div><button className="kingdom-recruit-button" onClick={() => recruitTroop(unit.key)} disabled={save.coins < unit.cost || (unit.key === "knights" && save.barracksLevel < 2)}><span>RECRUIT</span><strong>◈ {fmt(unit.cost)}</strong></button></article>)}</div><p className="kingdom-army-note">Kingdom Power tracks your local buildings and army progression. Secure Ranked Combat Power remains server-controlled; troops are not consumed in battles.</p></section>
+
+        <section className="section-heading kingdom-section-heading"><div><span className="section-kicker">EXPAND YOUR REALM</span><h2>Royal territories</h2></div><span className="tiny-tag">{save.territoryLevel} CLAIMED</span></section>
+        <section className="kingdom-territory-panel"><div className="territory-map-art"><span>🏰</span><i>🌲</i><i>🌾</i><i>⛰️</i><i>🏘️</i></div><div className="territory-copy"><strong>{save.territoryLevel === 0 ? "The frontier awaits" : `Realm expanded · ${save.territoryLevel} territories`}</strong><p>Claim new lands to increase passive gold production by +4 per second and strengthen your kingdom.</p><button className="kingdom-build-button" onClick={expandTerritory} disabled={save.coins < territoryCost || save.castleLevel < 2}><span>{save.castleLevel < 2 ? "KEEP LEVEL 2 REQUIRED" : "CLAIM TERRITORY"}</span><strong>◈ {fmt(territoryCost)}</strong></button></div></section>
+
+        <section className="section-heading kingdom-section-heading"><div><span className="section-kicker">ROYAL CONTRACT</span><h2>Daily quest</h2></div><span className="tiny-tag">RESETS DAILY</span></section>
+        <section className="kingdom-quest-panel"><div className="quest-seal">📜</div><div className="quest-content"><strong>Fill the royal treasury</strong><p>Gather 1,200 gold today through mining and production.</p><div className="quest-progress"><span style={{width:`${Math.min(100,save.dailyMined / 1200 * 100)}%`}} /></div><small>{fmt(Math.min(1200,save.dailyMined))} / 1,200 GOLD · REWARD: 500 GOLD</small></div><button className="kingdom-claim-button" onClick={claimDailyReward} disabled={save.dailyMined < 1200 || save.dailyClaimed}>{save.dailyClaimed ? "CLAIMED" : "CLAIM"}</button></section>
 
         <section className="rush-panel"><div><span className="section-kicker">ROYAL DECREE</span><h2>Golden Age</h2><p>{rushActive ? "Golden Age is active! Your treasury earns double gold." : "Spend 25 vitality to double gold production for 20 seconds."}</p></div><button className={rushActive ? "rush-button active-rush" : "rush-button"} onClick={activateRush} disabled={rushActive}>👑 {rushActive ? "ACTIVE" : "PROCLAIM"}</button></section>
 
