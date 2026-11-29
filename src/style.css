@@ -205,3 +205,181 @@ body{background:radial-gradient(ellipse at 50% 0%,#4b3824 0%,#211b15 42%,#0d0e0d
 @keyframes mine-spark{0%{opacity:0;scale:.35}25%{opacity:1;scale:1.25}100%{opacity:0;scale:1.8}}
 @keyframes siege-impact{0%{opacity:0;scale:.3}30%{opacity:1;scale:1.3}100%{opacity:0;scale:2}}
 @media(prefers-reduced-motion:reduce){.kingdom-scene .scene-weapon-arm,.kingdom-scene .scene-action-shield,.kingdom-scene .scene-action-magic,.kingdom-scene .scene-action-mine,.kingdom-scene .scene-action-attack{animation:none!important}}
+
+
+/* EPIC FANTASY — unified visual language across every game screen */
+:root{
+  color-scheme:dark;
+  --ef-night:#071323;
+  --ef-deep:#0b1b31;
+  --ef-panel:#10243d;
+  --ef-panel-2:#152d49;
+  --ef-line:#42658b;
+  --ef-blue:#79b9ee;
+  --ef-ice:#c9e6ff;
+  --ef-gold:#f3cb78;
+  --ef-muted:#9db4ca;
+}
+html,body{background:#06101e!important}
+body{
+  color:#e8f2ff;
+  background:
+    radial-gradient(ellipse at 50% -8%,#244b76 0%,transparent 42%),
+    radial-gradient(ellipse at 100% 35%,#172f50 0%,transparent 40%),
+    linear-gradient(180deg,#0b1c32 0%,#071323 60%,#050d18 100%)!important;
+}
+.app-shell{
+  background:
+    linear-gradient(180deg,#10294555 0%,transparent 34%),
+    repeating-linear-gradient(135deg,#ffffff03 0 1px,transparent 1px 9px);
+  border-left:1px solid #6b94bd22;border-right:1px solid #6b94bd22;
+}
+.topbar{padding-bottom:13px;border-bottom:1px solid #84b9e52b}
+.brand-mark{
+  border:1px solid #f7d88d99!important;border-radius:12px!important;
+  background:linear-gradient(145deg,#fff0b8 0%,#dcae55 45%,#765022 100%)!important;
+  color:#18263a!important;box-shadow:0 0 0 3px #f4cb7520,0 0 26px #e8b95844!important;
+}
+.eyebrow,.section-kicker,.wallet-label{color:#8fb6dc!important;letter-spacing:1.9px}
+.topbar h1{color:#eaf4ff;text-shadow:0 2px 14px #4c8bc455}
+.topbar h1 span{color:var(--ef-gold)!important}
+.avatar-button{
+  border:1px solid #7199c355!important;border-radius:12px!important;
+  background:linear-gradient(145deg,#1d3b5d,#0c1b30)!important;color:#d9ecff!important;
+  box-shadow:inset 0 1px #ffffff18,0 5px 16px #0005;
+}
+.player-strip{
+  border:1px solid #648ab044!important;border-radius:10px!important;
+  background:linear-gradient(100deg,#153251dd,#0d1e34ee)!important;color:#9eb8d2!important;
+  box-shadow:inset 0 1px #ffffff0b;
+}
+.player-strip strong{color:#e6f2ff!important}
+.level-pill,.tiny-tag,.coming-tag{
+  border:1px solid #dcb96777!important;border-radius:5px!important;
+  background:linear-gradient(180deg,#d7aa4a20,#8a622018)!important;color:#f5d58c!important;
+}
+.wallet-card{
+  border:1px solid #6287ad66!important;border-radius:12px!important;
+  background:linear-gradient(145deg,#1b3858 0%,#10253f 62%,#0b1b30 100%)!important;
+  box-shadow:inset 0 1px #ffffff17,0 8px 20px #0004;
+}
+.wallet-label{color:#9cb9d7!important}
+.wallet-card>strong{color:#ffdc91!important;text-shadow:0 0 16px #e9b75c33}
+.wallet-card>small{color:#8ee0c3!important}
+.energy-track{background:#07182a!important;border:1px solid #52749a55}
+.energy-fill{background:linear-gradient(90deg,#3989c9,#8ed8ff,#f4d184)!important;box-shadow:0 0 12px #68bff2aa}
+.kingdom-hero,.hero-panel,.rush-panel,.upgrade-card,.mine-action,.feature-page,.ranked-match-result,.solo-mode-card,.solo-report,.solo-kingdom-battle{
+  border-color:#547ca566!important;
+  background:linear-gradient(145deg,#173654 0%,#10243d 55%,#0b1b30 100%)!important;
+  box-shadow:inset 0 1px #ffffff17,0 10px 24px #0005;
+}
+.kingdom-hero{overflow:hidden}
+.kingdom-hero:before,.feature-page:before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.24;
+  background:linear-gradient(120deg,transparent 0 36%,#9bd4ff12 50%,transparent 68%);
+}
+.kingdom-hero-copy h2,.hero-copy h2,.section-heading h2,.mine-action h2,.feature-page h2,.ranked-arena h2{
+  color:#edf6ff!important;text-shadow:0 2px 18px #65a6df26;
+}
+.kingdom-hero-copy h2 em{color:#f4d28a!important}
+.kingdom-hero-copy p,.hero-copy p,.mine-action p,.feature-page>p,.ranked-arena>p{color:#aec4da!important}
+.production-line{border-top-color:#6388ad55!important}
+.production-line>strong{color:#f3d48f!important}
+.rush-panel{
+  border:1px solid #638bb677!important;
+  background:linear-gradient(110deg,#1b4162,#10243c 65%,#142b46)!important;
+}
+.rush-button,.buy-button,.mine-button,.ranked-search-button,.solo-back-button{
+  border:1px solid #e8c879aa!important;border-radius:9px!important;
+  background:linear-gradient(180deg,#f6dc9a 0%,#d7a94f 48%,#98682d 100%)!important;
+  color:#17263a!important;text-shadow:0 1px #fff8;font-weight:900!important;
+  box-shadow:inset 0 1px #fff9,0 5px 14px #0005,0 0 16px #dcae4a18;
+}
+.rush-button:disabled,.buy-button:disabled,.ranked-search-button:disabled{filter:saturate(.45);opacity:.55}
+.active-rush{background:linear-gradient(180deg,#a8e8ff,#4e9ed2)!important;border-color:#c1efff!important}
+.upgrade-card{
+  border-radius:12px!important;background:linear-gradient(105deg,#193958,#10243c 70%,#0c1c30)!important;
+}
+.upgrade-icon,.mode-icon{
+  border:1px solid #79a8d277!important;border-radius:10px!important;
+  background:linear-gradient(145deg,#28547a,#102640)!important;
+  box-shadow:inset 0 1px #ffffff20;
+}
+.upgrade-info h3,.mode-card h3{color:#e7f2ff!important}
+.upgrade-info p,.mode-card p{color:#9eb8d2!important}
+.upgrade-info>span,.stats-strip span{color:#86acd0!important}
+.buy-button{min-width:88px}
+.mine-action{background:linear-gradient(115deg,#173c59,#10243c 65%,#172e48)!important}
+.stats-strip,.rank-preview,.ranked-spec-grid div,.ranked-event-log,.ranked-search-status,.ranked-match-result{
+  border-color:#52799f77!important;background:linear-gradient(145deg,#15314f,#0c1e34)!important;
+}
+.stats-strip strong,.rank-preview strong,.ranked-spec-grid strong{color:#f2d58f!important}
+.stats-strip span,.rank-preview span,.ranked-spec-grid span{color:#91b5d7!important}
+.feature-page{position:relative;overflow:hidden;border-radius:16px;padding:14px}
+.feature-page>*{position:relative}
+.mode-card,.rank-row,.leaderboard-list .rank-row{
+  border-color:#52799f66!important;background:linear-gradient(100deg,#173653,#10243b)!important;
+}
+.rank-row b,.rank-row strong{color:#e8f3ff!important}
+.rank-row small{color:#9ab4ce!important}
+.current-player{border-color:#e8c879!important;background:linear-gradient(100deg,#493b28,#152d47)!important}
+.ranked-arena{color:#e7f2ff}
+.ranked-spec-grid div{border-radius:9px!important}
+.ranked-search-status,.ranked-match-result,.notice-card{
+  border-radius:11px!important;border-color:#5b83aa88!important;
+  background:linear-gradient(120deg,#183957,#10243b)!important;color:#c0d5e9!important;
+}
+.ranked-search-status strong,.ranked-match-result>strong,.ranked-event-log>strong{color:#f4d58f!important}
+.solo-mode-card{border-radius:13px!important}
+.solo-mode-card>strong{color:#f4d58f!important}
+.solo-difficulty{color:#b4cce2!important}
+.solo-difficulty select{border:1px solid #648ab5!important;background:#102640!important;color:#e8f4ff!important}
+.ranked-event-log{border-radius:11px!important}
+.ranked-event-row{border-color:#ffffff16!important;color:#c9dced!important}
+.solo-report{border-radius:12px!important}
+.solo-report>strong{color:#f5d78f!important}
+.solo-back-button{background:linear-gradient(180deg,#244b6b,#15314e)!important;color:#e8f4ff!important;border-color:#79a9d2!important}
+.bottom-nav{
+  border:1px solid #5d82a755!important;border-bottom:0!important;
+  background:linear-gradient(180deg,#102945f5,#09182af7)!important;
+  box-shadow:0 -10px 35px #020914aa,inset 0 1px #ffffff16;
+  backdrop-filter:blur(18px);
+}
+.nav-item{color:#809bb8!important}
+.nav-item span{filter:drop-shadow(0 2px 5px #0008)}
+.nav-item.active{
+  color:#ffe09a!important;background:linear-gradient(180deg,#d9ad5728,#4b739b20)!important;
+  border:1px solid #dcb96755!important;border-radius:9px!important;
+  text-shadow:0 0 12px #e6c27b55;
+}
+.kingdom-scene{
+  border:1px solid #7ba7d477!important;border-radius:13px!important;
+  background:linear-gradient(145deg,#173d5e,#0a1a2e)!important;
+  box-shadow:inset 0 1px #ffffff20,0 10px 25px #0007,0 0 22px #559bd022!important;
+}
+.kingdom-scene-vignette{
+  background:linear-gradient(180deg,#07172b22 0%,transparent 35%,#071323dd 100%)!important;
+}
+.kingdom-scene-caption{color:#edf6ff!important}
+.kingdom-scene-caption b{
+  border-color:#e5c77988!important;background:#0b1b31dd!important;color:#ffdf98!important;
+}
+.solo-kingdom-battle{background:linear-gradient(145deg,#1b3d5d,#0d2036)!important}
+.solo-kingdom-battle .kingdom-scene{border-color:#7ba7d477!important}
+.solo-kingdom-status{color:#a9c5df!important}
+.solo-kingdom-status b{color:#f2d58f!important}
+.toast{
+  border:1px solid #6d94bb55!important;border-radius:9px!important;
+  background:#102945ee!important;color:#dcecff!important;
+  box-shadow:0 8px 24px #0006;
+}
+button{transition:filter .16s ease,transform .16s ease,box-shadow .16s ease}
+button:not(:disabled):active{transform:translateY(1px) scale(.985)}
+button:focus-visible{outline:2px solid #b8e4ff;outline-offset:3px}
+@media(max-width:380px){
+  .app-shell{padding-left:13px;padding-right:13px}
+  .wallet-card{padding:11px}
+  .wallet-card>strong{font-size:20px}
+  .nav-item small{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none!important}}
