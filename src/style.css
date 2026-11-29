@@ -182,3 +182,26 @@ body{background:radial-gradient(ellipse at 50% 0%,#4b3824 0%,#211b15 42%,#0d0e0d
 .kingdom-effect-magic .kingdom-action-flash{background:radial-gradient(ellipse at 68% 43%,#d6a4ffbb 0%,#8555d855 24%,transparent 65%)}
 .kingdom-effect-mine .kingdom-action-flash{background:radial-gradient(ellipse at 36% 75%,#ffe28c99 0%,#d79a3d44 22%,transparent 58%)}
 @keyframes kingdom-action-burst{0%{opacity:0;scale:.72}24%{opacity:1;scale:1.08}100%{opacity:0;scale:1.18}}
+
+
+/* Active battlefield choreography: actions now animate troops and impact points */
+.kingdom-scene .scene-weapon-arm{transform-box:fill-box;transform-origin:10% 15%;animation:knight-weapon-ready 1.8s ease-in-out infinite}
+.kingdom-scene .scene-action-shield,.kingdom-scene .scene-action-magic,.kingdom-scene .scene-action-mine,.kingdom-scene .scene-action-attack{opacity:0;pointer-events:none}
+.kingdom-effect-shield .scene-action-shield{opacity:1;animation:royal-shield-rise .85s ease-out both}
+.kingdom-effect-magic .scene-action-magic{opacity:1;animation:arcane-volley .9s cubic-bezier(.2,.8,.2,1) both}
+.kingdom-effect-mine .scene-action-mine{opacity:1;animation:mine-spark .8s ease-out both}
+.kingdom-effect-attack .scene-action-attack{opacity:1;animation:siege-impact .7s ease-out both}
+.kingdom-effect-attack .scene-soldier-one,.kingdom-effect-attack .scene-soldier-two{animation:knight-strike .72s cubic-bezier(.2,.8,.2,1) both}
+.kingdom-effect-attack .scene-soldier-three,.kingdom-effect-attack .scene-soldier-four{animation:knight-stagger .65s ease-out both}
+.kingdom-effect-shield .scene-soldier-one .scene-weapon-arm,.kingdom-effect-shield .scene-soldier-two .scene-weapon-arm{animation:knight-guard .65s ease-out both}
+.kingdom-effect-magic .scene-soldier-one .scene-weapon-arm,.kingdom-effect-magic .scene-soldier-two .scene-weapon-arm{animation:knight-cast .65s ease-out both}
+@keyframes knight-weapon-ready{0%,100%{rotate:-7deg}50%{rotate:9deg}}
+@keyframes knight-strike{0%{translate:0 0}35%{translate:18px -8px}70%{translate:31px 0}100%{translate:0 0}}
+@keyframes knight-stagger{0%,100%{translate:0 0}35%{translate:8px 2px;rotate:7deg}65%{translate:-3px 0;rotate:-3deg}}
+@keyframes knight-guard{0%{rotate:0deg}45%{rotate:-68deg}100%{rotate:-24deg}}
+@keyframes knight-cast{0%{rotate:0deg}40%{rotate:-95deg}100%{rotate:-35deg}}
+@keyframes royal-shield-rise{0%{opacity:0;scale:.55}35%{opacity:1;scale:1.08}100%{opacity:.82;scale:1}}
+@keyframes arcane-volley{0%{opacity:0;translate:-90px 35px;scale:.55}20%{opacity:1}85%{opacity:1;translate:0 0;scale:1.08}100%{opacity:0;translate:20px -8px}}
+@keyframes mine-spark{0%{opacity:0;scale:.35}25%{opacity:1;scale:1.25}100%{opacity:0;scale:1.8}}
+@keyframes siege-impact{0%{opacity:0;scale:.3}30%{opacity:1;scale:1.3}100%{opacity:0;scale:2}}
+@media(prefers-reduced-motion:reduce){.kingdom-scene .scene-weapon-arm,.kingdom-scene .scene-action-shield,.kingdom-scene .scene-action-magic,.kingdom-scene .scene-action-mine,.kingdom-scene .scene-action-attack{animation:none!important}}
