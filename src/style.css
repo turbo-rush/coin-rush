@@ -438,3 +438,15 @@ button:focus-visible{outline:2px solid #b8e4ff;outline-offset:3px}
 .kingdom-claim-button{flex:0 0 auto;padding:10px 11px;border:1px solid #d6b66b88;border-radius:8px;background:linear-gradient(145deg,#e8d49a,#a77b3d);color:#2b2114;font-size:8px;font-weight:950;letter-spacing:.5px}
 .kingdom-claim-button:disabled{opacity:.42;filter:grayscale(.7)}
 @media(max-width:360px){.kingdom-territory-panel{align-items:stretch;flex-direction:column}.territory-map-art{flex-basis:auto;height:82px}.kingdom-quest-panel{gap:7px;padding:9px}.quest-seal{flex-basis:30px;width:30px;height:30px;font-size:16px}.kingdom-claim-button{padding:8px}}
+
+
+/* Live royal alliance interface */
+.alliance-entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.alliance-entry-card,.alliance-dashboard{padding:13px;border:1px solid #8eafd02a;border-radius:13px;background:linear-gradient(145deg,#1d2b3c,#121b29)}
+.alliance-entry-card .mode-icon{margin-bottom:8px}.alliance-entry-card h3{margin:0;color:#e9d39b;font-family:'Barlow Condensed',sans-serif;font-size:17px}.alliance-entry-card p{min-height:32px;margin:6px 0 10px;color:#9eafc2;font-size:9px;line-height:1.45}
+.alliance-entry-card input{width:100%;min-width:0;margin-bottom:9px;padding:10px 8px;border:1px solid #9db4ca35;border-radius:8px;background:#0d1724;color:#edf2f7;font-size:11px;outline:none}.alliance-entry-card input:focus{border-color:#d6b66b}
+.alliance-entry-card .ranked-search-button{width:100%;font-size:8px;padding:10px 6px}
+.alliance-banner{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #ffffff16}.alliance-banner>span{width:42px;height:42px;display:grid;place-items:center;border-radius:10px;background:#d6b66b18;font-size:24px}.alliance-banner div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.alliance-banner small,.alliance-invite small,.alliance-role span{color:#93a8bc;font-size:8px;font-weight:850;letter-spacing:.8px}.alliance-banner strong{color:#edd79e;font-size:16px;overflow-wrap:anywhere}.alliance-banner>b{color:#b5c8da;font-size:8px;white-space:nowrap}
+.alliance-invite{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:13px 0}.alliance-invite strong{color:#f2dda8;font-size:20px;letter-spacing:3px}.alliance-invite .kingdom-build-button{width:100%;justify-content:center;padding:9px}
+.alliance-role{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid #ffffff12}.alliance-role strong{color:#d7e5f1;font-size:10px}.alliance-leave-button{width:100%;padding:10px;border:1px solid #b86c6c66;border-radius:8px;background:#6c303033;color:#e7aaaa;font-size:9px;font-weight:900;letter-spacing:.8px}
+@media(max-width:360px){.alliance-entry-grid{grid-template-columns:1fr}.alliance-entry-card p{min-height:0}}
