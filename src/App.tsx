@@ -6,16 +6,22 @@ import KingdomScene from "./KingdomScene";
 
 type Tab = "empire" | "battle" | "solo" | "ranking" | "social";
 type LeaderboardProfile = { id: string; username: string; rating: number; wins: number; losses: number };
+type BuildingKey = "castleLevel" | "farmLevel" | "barracksLevel" | "wallLevel" | "forgeLevel";
+type TroopKey = "swordsmen" | "archers" | "knights";
 type Save = {
   coins: number; energy: number; mineLevel: number; tapPower: number;
   robotLevel: number; researchLevel: number; powerLevel: number;
+  castleLevel: number; farmLevel: number; barracksLevel: number; wallLevel: number; forgeLevel: number;
+  swordsmen: number; archers: number; knights: number;
   totalMined: number; lastSeen: number;
 };
 
 const SAVE_KEY = "coin-rush-mvp-v1";
 const defaults: Save = {
   coins: 250, energy: 100, mineLevel: 1, tapPower: 1,
-  robotLevel: 0, researchLevel: 0, powerLevel: 0, totalMined: 0, lastSeen: Date.now()
+  robotLevel: 0, researchLevel: 0, powerLevel: 0,
+  castleLevel: 1, farmLevel: 1, barracksLevel: 1, wallLevel: 1, forgeLevel: 0,
+  swordsmen: 10, archers: 5, knights: 0, totalMined: 0, lastSeen: Date.now()
 };
 
 const fmt = (value: number) => Math.floor(value).toLocaleString("en-US");
@@ -27,7 +33,7 @@ function readSave(): Save {
     if (!raw) return defaults;
     const parsed = { ...defaults, ...(JSON.parse(raw) as Partial<Save>) };
     const awaySeconds = Math.min(8 * 60 * 60, Math.max(0, Math.floor((Date.now() - parsed.lastSeen) / 1000)));
-    const offlineRate = parsed.mineLevel * 3 + parsed.robotLevel * 5 + parsed.researchLevel * 2;
+    const offlineRate = parsed.mineLevel * 3 + parsed.robotLevel * 5 + parsed.researchLevel * 2 + parsed.farmLevel * 2;
     return {
       ...parsed,
       coins: parsed.coins + offlineRate * awaySeconds,
@@ -50,9 +56,10 @@ export default function App() {
   const [leaderboardLoading, setLeaderboardLoading] = useState(false);
   const [leaderboardError, setLeaderboardError] = useState("");
 
-  const baseProduction = save.mineLevel * 3 + save.robotLevel * 5 + save.researchLevel * 2;
+  const baseProduction = save.mineLevel * 3 + save.robotLevel * 5 + save.researchLevel * 2 + save.farmLevel * 2;
   const production = baseProduction * (rushActive ? 2 : 1);
   const energyCap = 100 + save.powerLevel * 20;
+  const combatPower = save.mineLevel * 15 + save.robotLevel * 20 + save.researchLevel * 15 + save.powerLevel * 10 + save.castleLevel * 100 + save.barracksLevel * 35 + save.wallLevel * 20 + save.forgeLevel * 40 + save.swordsmen * 4 + save.archers * 5 + save.knights * 12;
   const tapReward = save.tapPower * 5 + save.researchLevel;
   const upgrades = [
     { id: "mine", name: "Royal Gold Mine", detail: "Expand the kingdom treasury", icon: "⛏️", level: save.mineLevel, cost: costFor(100, save.mineLevel - 1, 1.55) },
@@ -60,6 +67,18 @@ export default function App() {
     { id: "robots", name: "Mining Guild", detail: "Guild workers gather gold automatically", icon: "🛠️", level: save.robotLevel, cost: costFor(220, save.robotLevel, 1.8) },
     { id: "research", name: "Royal Academy", detail: "Advance the kingdom’s craft and knowledge", icon: "📜", level: save.researchLevel, cost: costFor(350, save.researchLevel, 2) },
     { id: "power", name: "Sun Shrine", detail: "Increase the kingdom’s energy reserves", icon: "☀️", level: save.powerLevel, cost: costFor(180, save.powerLevel, 1.75) },
+  ];
+  const buildings: { key: BuildingKey; name: string; detail: string; icon: string; level: number; cost: number }[] = [
+    { key: "castleLevel", name: "Crown Keep", detail: "The heart of your realm and its command center", icon: "🏰", level: save.castleLevel, cost: costFor(500, save.castleLevel - 1, 1.8) },
+    { key: "farmLevel", name: "Royal Farmland", detail: "+2 gold production every second per level", icon: "🌾", level: save.farmLevel, cost: costFor(180, save.farmLevel - 1, 1.65) },
+    { key: "barracksLevel", name: "Knight Barracks", detail: "Train and command a stronger royal army", icon: "⚔️", level: save.barracksLevel, cost: costFor(300, save.barracksLevel - 1, 1.75) },
+    { key: "wallLevel", name: "Stone Ramparts", detail: "Fortify the kingdom and raise combat power", icon: "🧱", level: save.wallLevel, cost: costFor(240, save.wallLevel - 1, 1.7) },
+    { key: "forgeLevel", name: "Royal Forge", detail: "Improve arms and strengthen every regiment", icon: "🔨", level: save.forgeLevel, cost: costFor(420, save.forgeLevel, 1.85) },
+  ];
+  const army = [
+    { key: "swordsmen" as const, name: "Swordsmen", icon: "⚔️", count: save.swordsmen, cost: Math.floor(80 * Math.pow(1.28, Math.floor(save.swordsmen / 5))), power: 4 },
+    { key: "archers" as const, name: "Archers", icon: "🏹", count: save.archers, cost: Math.floor(110 * Math.pow(1.28, Math.floor(save.archers / 5))), power: 5 },
+    { key: "knights" as const, name: "Knights", icon: "🐎", count: save.knights, cost: Math.floor(260 * Math.pow(1.3, Math.floor(save.knights / 3))), power: 12 },
   ];
 
   useEffect(() => {
@@ -102,6 +121,11 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (!supabase || authStatus !== "online" || !currentUserId) return;
+    void supabase.from("profiles").update({ combat_power: combatPower }).eq("id", currentUserId);
+  }, [combatPower, authStatus, currentUserId]);
+
+  useEffect(() => {
     if (tab !== "ranking" || authStatus !== "online") return;
     const client = supabase;
     if (!client) return;
@@ -135,7 +159,7 @@ export default function App() {
     const timer = window.setInterval(() => {
       setSave((current) => ({
         ...current,
-        coins: current.coins + (current.mineLevel * 3 + current.robotLevel * 5 + current.researchLevel * 2) * (rushActive ? 2 : 1),
+        coins: current.coins + (current.mineLevel * 3 + current.robotLevel * 5 + current.researchLevel * 2 + current.farmLevel * 2) * (rushActive ? 2 : 1),
         energy: Math.min(100 + current.powerLevel * 20, current.energy + 1 + current.powerLevel),
         lastSeen: Date.now(),
       }));
@@ -181,6 +205,30 @@ export default function App() {
     setNotice(`${item.name} upgraded to level ${item.level + 1}!`);
   }
 
+  function upgradeBuilding(key: BuildingKey) {
+    const item = buildings.find((building) => building.key === key);
+    if (!item || save.coins < item.cost) {
+      setNotice("The royal treasury cannot afford this construction yet.");
+      return;
+    }
+    setSave((current) => ({ ...current, coins: current.coins - item.cost, [key]: current[key] + 1 }));
+    setNotice(`${item.name} upgraded to level ${item.level + 1}!`);
+  }
+
+  function recruitTroop(key: TroopKey) {
+    const unit = army.find((troop) => troop.key === key);
+    if (!unit || save.coins < unit.cost) {
+      setNotice("Not enough gold to recruit this regiment.");
+      return;
+    }
+    if (key === "knights" && save.barracksLevel < 2) {
+      setNotice("Upgrade the Knight Barracks to level 2 to recruit knights.");
+      return;
+    }
+    setSave((current) => ({ ...current, coins: current.coins - unit.cost, [key]: current[key] + 1 }));
+    setNotice(`${unit.name.slice(0, -1)} recruited. Your army grows stronger!`);
+  }
+
   function activateRush() {
     if (save.energy < 25 || rushActive) {
       setNotice(rushActive ? "Rush Overdrive is already active." : "You need 25 vitality to proclaim a Golden Age.");
@@ -207,7 +255,7 @@ export default function App() {
         <button className="avatar-button" onClick={() => setTab("social")} aria-label="Open profile">👤</button>
       </header>
 
-      <section className="player-strip"><div><span className="online-dot" /> KINGDOM <strong>THE CROWN REALM</strong><small className="connection-status"> · {authStatus === "online" ? "ONLINE PROFILE" : authStatus === "connecting" ? "CONNECTING..." : authStatus === "error" ? "OFFLINE MODE" : "LOCAL MODE"}</small></div><div className="level-pill">LVL {save.mineLevel}</div></section>
+      <section className="player-strip"><div><span className="online-dot" /> KINGDOM <strong>THE CROWN REALM</strong><small className="connection-status"> · {authStatus === "online" ? "ONLINE PROFILE" : authStatus === "connecting" ? "CONNECTING..." : authStatus === "error" ? "OFFLINE MODE" : "LOCAL MODE"}</small></div><div className="player-pills"><div className="level-pill">KEEP LVL {save.castleLevel}</div><div className="level-pill combat-power-pill">⚔ CP {fmt(combatPower)}</div></div></section>
 
       <section className="wallet-grid">
         <div className="wallet-card coin-wallet"><span className="wallet-label">ROYAL TREASURY</span><strong>◈ {fmt(save.coins)}</strong><small>+{production} / SEC</small></div>
@@ -215,7 +263,13 @@ export default function App() {
       </section>
 
       {tab === "empire" && <>
-        <section className="kingdom-hero"><KingdomScene variant="kingdom" /><div className="kingdom-hero-copy"><span className="section-kicker">YOUR ROYAL DOMAIN</span><h2>The Crown Keep <em>LVL {save.mineLevel}</em></h2><p>Your realm prospers while you are away. Expand the treasury and strengthen your lands.</p></div><div className="production-line"><span>GOLD PRODUCTION</span><strong>+{production} <small>GOLD / SEC</small></strong></div></section>
+        <section className="kingdom-hero"><KingdomScene variant="kingdom" /><div className="kingdom-hero-copy"><span className="section-kicker">YOUR ROYAL DOMAIN</span><h2>The Crown Keep <em>LVL {save.castleLevel}</em></h2><p>Your realm prospers while you are away. Expand the treasury and strengthen your lands.</p></div><div className="production-line"><span>GOLD PRODUCTION</span><strong>+{production} <small>GOLD / SEC</small></strong></div></section>
+
+        <section className="section-heading kingdom-section-heading"><div><span className="section-kicker">BUILD YOUR DOMAIN</span><h2>Royal construction</h2></div><span className="tiny-tag">5 BUILDINGS</span></section>
+        <section className="kingdom-building-grid">{buildings.map((building) => <article className="kingdom-building-card" key={building.key}><div className="kingdom-building-top"><span className="kingdom-building-icon">{building.icon}</span><span className="kingdom-building-level">LVL {building.level}</span></div><h3>{building.name}</h3><p>{building.detail}</p><button className="kingdom-build-button" onClick={() => upgradeBuilding(building.key)} disabled={save.coins < building.cost}><span>UPGRADE</span><strong>◈ {fmt(building.cost)}</strong></button></article>)}</section>
+
+        <section className="section-heading kingdom-section-heading"><div><span className="section-kicker">DEFEND THE CROWN</span><h2>Royal army</h2></div><span className="tiny-tag">{save.swordsmen + save.archers + save.knights} TROOPS</span></section>
+        <section className="kingdom-army-panel"><div className="kingdom-army-summary"><div><span>ARMY STRENGTH</span><strong>⚔ {fmt(save.swordsmen * 4 + save.archers * 5 + save.knights * 12)}</strong></div><div><span>COMBAT POWER</span><strong>{fmt(combatPower)}</strong></div><div><span>REGIMENTS</span><strong>{save.swordsmen + save.archers + save.knights}</strong></div></div><div className="kingdom-troop-list">{army.map((unit) => <article className="kingdom-troop-card" key={unit.key}><div className="kingdom-troop-icon">{unit.icon}</div><div className="kingdom-troop-info"><strong>{unit.name}</strong><small>{unit.count} recruited · +{unit.power} CP each</small></div><button className="kingdom-recruit-button" onClick={() => recruitTroop(unit.key)} disabled={save.coins < unit.cost || (unit.key === "knights" && save.barracksLevel < 2)}><span>RECRUIT</span><strong>◈ {fmt(unit.cost)}</strong></button></article>)}</div><p className="kingdom-army-note">Your army and fortifications contribute to Combat Power used by Ranked matchmaking. Troops are not consumed in training or Ranked battles.</p></section>
 
         <section className="rush-panel"><div><span className="section-kicker">ROYAL DECREE</span><h2>Golden Age</h2><p>{rushActive ? "Golden Age is active! Your treasury earns double gold." : "Spend 25 vitality to double gold production for 20 seconds."}</p></div><button className={rushActive ? "rush-button active-rush" : "rush-button"} onClick={activateRush} disabled={rushActive}>👑 {rushActive ? "ACTIVE" : "PROCLAIM"}</button></section>
 
