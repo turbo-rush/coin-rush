@@ -383,3 +383,34 @@ button:focus-visible{outline:2px solid #b8e4ff;outline-offset:3px}
   .nav-item small{font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none!important}}
+
+
+/* Kingdom development: buildings, recruitment and progression */
+.player-pills{display:flex;align-items:center;gap:6px}.combat-power-pill{border-color:#86b9d455;color:#a8d7f0}
+.kingdom-section-heading{margin-top:24px}
+.kingdom-building-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.kingdom-building-card{min-width:0;padding:12px;border:1px solid #8eafd02a;border-radius:13px;background:linear-gradient(145deg,#1d2b3c,#121b29);box-shadow:inset 0 1px #ffffff08}
+.kingdom-building-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.kingdom-building-icon{width:37px;height:37px;display:grid;place-items:center;border:1px solid #d6b66b35;border-radius:10px;background:#d6b66b12;font-size:20px}
+.kingdom-building-level{color:#e8c879;font-size:8px;font-weight:900;letter-spacing:.8px}
+.kingdom-building-card h3{margin:0;color:#e7edf5;font-family:'Barlow Condensed',sans-serif;font-size:17px;line-height:1.1}
+.kingdom-building-card p{min-height:31px;margin:6px 0 10px;color:#9eafc2;font-size:9px;line-height:1.45}
+.kingdom-build-button,.kingdom-recruit-button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:5px;padding:9px 8px;border:1px solid #d6b66b66;border-radius:8px;background:linear-gradient(145deg,#e8d49a,#a77b3d);color:#2b2114}
+.kingdom-build-button span,.kingdom-recruit-button span{font-size:7px;font-weight:900;letter-spacing:.6px}
+.kingdom-build-button strong,.kingdom-recruit-button strong{font-size:9px;white-space:nowrap}
+.kingdom-build-button:disabled,.kingdom-recruit-button:disabled{opacity:.42;filter:grayscale(.7)}
+.kingdom-army-panel{padding:12px;border:1px solid #8eafd02a;border-radius:13px;background:linear-gradient(145deg,#1b2a3b,#121a27)}
+.kingdom-army-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-bottom:11px;border-bottom:1px solid #ffffff14}
+.kingdom-army-summary div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.kingdom-army-summary span{color:#91a5ba;font-size:7px;font-weight:800;letter-spacing:.7px}
+.kingdom-army-summary strong{color:#e9cb83;font-size:12px;white-space:nowrap}
+.kingdom-troop-list{display:grid;gap:8px;margin-top:10px}
+.kingdom-troop-card{display:flex;align-items:center;gap:9px;min-width:0;padding:8px;border:1px solid #ffffff12;border-radius:9px;background:#ffffff06}
+.kingdom-troop-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:9px;background:#d6b66b13;font-size:18px}
+.kingdom-troop-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.kingdom-troop-info strong{color:#e8edf4;font-size:10px}
+.kingdom-troop-info small{color:#98aabd;font-size:8px}
+.kingdom-recruit-button{width:auto;min-width:104px;flex-direction:column;align-items:stretch;padding:7px}
+.kingdom-recruit-button span{text-align:center}
+.kingdom-army-note{margin:10px 2px 0;color:#8fa1b4;font-size:8px;line-height:1.55}
+@media(max-width:360px){.kingdom-building-grid{grid-template-columns:1fr}.player-pills{gap:4px}.player-pills .level-pill{padding:5px 6px;font-size:7px}.kingdom-recruit-button{min-width:92px}}
