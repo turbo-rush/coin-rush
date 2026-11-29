@@ -14,7 +14,7 @@ type Save = {
   robotLevel: number; researchLevel: number; powerLevel: number;
   castleLevel: number; farmLevel: number; barracksLevel: number; wallLevel: number; forgeLevel: number;
   swordsmen: number; archers: number; knights: number;
-  territoryLevel: number; dailyMined: number; dailyClaimed: boolean; dailyKey: string;
+  territoryLevel: number; dailyMined: number; dailyClaimed: boolean; dailyKey: string; claimedAchievements: string[];
   totalMined: number; lastSeen: number;
 };
 
@@ -23,7 +23,7 @@ const defaults: Save = {
   coins: 250, energy: 100, mineLevel: 1, tapPower: 1,
   robotLevel: 0, researchLevel: 0, powerLevel: 0,
   castleLevel: 1, farmLevel: 1, barracksLevel: 1, wallLevel: 1, forgeLevel: 0,
-  swordsmen: 10, archers: 5, knights: 0, territoryLevel: 0, dailyMined: 0, dailyClaimed: false, dailyKey: new Date().toISOString().slice(0, 10), totalMined: 0, lastSeen: Date.now()
+  swordsmen: 10, archers: 5, knights: 0, territoryLevel: 0, dailyMined: 0, dailyClaimed: false, dailyKey: new Date().toISOString().slice(0, 10), claimedAchievements: [], totalMined: 0, lastSeen: Date.now()
 };
 
 const fmt = (value: number) => Math.floor(value).toLocaleString("en-US");
@@ -71,6 +71,15 @@ export default function App() {
   const energyCap = 100 + save.powerLevel * 20;
   const combatPower = save.mineLevel * 15 + save.robotLevel * 20 + save.researchLevel * 15 + save.powerLevel * 10 + save.castleLevel * 100 + save.barracksLevel * 35 + save.wallLevel * 20 + save.forgeLevel * 40 + save.swordsmen * 4 + save.archers * 5 + save.knights * 12 + save.territoryLevel * 75;
   const territoryCost = Math.floor(1500 * Math.pow(2.15, save.territoryLevel));
+  const achievements = [
+    { id: "first_hoard", name: "First Royal Hoard", detail: "Gather 100 gold in total", progress: save.totalMined, goal: 100, reward: 250, icon: "🪙" },
+    { id: "master_miner", name: "Master of the Mine", detail: "Gather 1,000 gold in total", progress: save.totalMined, goal: 1000, reward: 750, icon: "⛏️" },
+    { id: "royal_architect", name: "Royal Architect", detail: "Raise the Crown Keep to level 3", progress: save.castleLevel, goal: 3, reward: 1000, icon: "🏰" },
+    { id: "war_commander", name: "War Commander", detail: "Recruit 100 troops", progress: save.swordsmen + save.archers + save.knights, goal: 100, reward: 1200, icon: "⚔️" },
+    { id: "frontier_lord", name: "Lord of the Frontier", detail: "Claim your first territory", progress: save.territoryLevel, goal: 1, reward: 500, icon: "🗺️" },
+    { id: "wise_ruler", name: "Wise Sovereign", detail: "Raise the Royal Academy to level 3", progress: save.researchLevel, goal: 3, reward: 900, icon: "📜" },
+  ];
+
   const tapReward = save.tapPower * 5 + save.researchLevel;
   const upgrades = [
     { id: "mine", name: "Royal Gold Mine", detail: "Expand the kingdom treasury", icon: "⛏️", level: save.mineLevel, cost: costFor(100, save.mineLevel - 1, 1.55) },
@@ -296,6 +305,14 @@ export default function App() {
     setNotice("Daily royal bounty claimed: +500 gold!");
   }
 
+
+  function claimAchievement(id: string) {
+    const item = achievements.find((achievement) => achievement.id === id);
+    if (!item || item.progress < item.goal || save.claimedAchievements.includes(id)) return;
+    setSave((current) => ({ ...current, coins: current.coins + item.reward, claimedAchievements: [...current.claimedAchievements, id] }));
+    setNotice(`Achievement unlocked: ${item.name}! +${fmt(item.reward)} gold.`);
+  }
+
   function activateRush() {
     if (save.energy < 25 || rushActive) {
       setNotice(rushActive ? "Rush Overdrive is already active." : "You need 25 vitality to proclaim a Golden Age.");
@@ -343,6 +360,10 @@ export default function App() {
 
         <section className="section-heading kingdom-section-heading"><div><span className="section-kicker">ROYAL CONTRACT</span><h2>Daily quest</h2></div><span className="tiny-tag">RESETS DAILY</span></section>
         <section className="kingdom-quest-panel"><div className="quest-seal">📜</div><div className="quest-content"><strong>Fill the royal treasury</strong><p>Gather 1,200 gold today through mining and production.</p><div className="quest-progress"><span style={{width:`${Math.min(100,save.dailyMined / 1200 * 100)}%`}} /></div><small>{fmt(Math.min(1200,save.dailyMined))} / 1,200 GOLD · REWARD: 500 GOLD</small></div><button className="kingdom-claim-button" onClick={claimDailyReward} disabled={save.dailyMined < 1200 || save.dailyClaimed}>{save.dailyClaimed ? "CLAIMED" : "CLAIM"}</button></section>
+
+
+        <section className="section-heading kingdom-section-heading"><div><span className="section-kicker">LEGACY OF THE CROWN</span><h2>Royal achievements</h2></div><span className="tiny-tag">{save.claimedAchievements.length} / {achievements.length} CLAIMED</span></section>
+        <section className="kingdom-achievement-list">{achievements.map((achievement) => { const claimed = save.claimedAchievements.includes(achievement.id); const complete = achievement.progress >= achievement.goal; const percent = Math.min(100, achievement.progress / achievement.goal * 100); return <article className="kingdom-achievement-card" key={achievement.id}><span className="achievement-icon">{achievement.icon}</span><div className="achievement-info"><strong>{achievement.name}</strong><small>{achievement.detail}</small><div className="quest-progress"><span style={{width:`${percent}%`}} /></div><small>{fmt(Math.min(achievement.progress, achievement.goal))} / {fmt(achievement.goal)}</small></div><button className="achievement-claim" onClick={() => claimAchievement(achievement.id)} disabled={!complete || claimed}>{claimed ? "CLAIMED" : complete ? `+${fmt(achievement.reward)}` : "LOCKED"}</button></article>; })}</section>
 
         <section className="rush-panel"><div><span className="section-kicker">ROYAL DECREE</span><h2>Golden Age</h2><p>{rushActive ? "Golden Age is active! Your treasury earns double gold." : "Spend 25 vitality to double gold production for 20 seconds."}</p></div><button className={rushActive ? "rush-button active-rush" : "rush-button"} onClick={activateRush} disabled={rushActive}>👑 {rushActive ? "ACTIVE" : "PROCLAIM"}</button></section>
 
