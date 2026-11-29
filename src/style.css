@@ -414,3 +414,27 @@ button:focus-visible{outline:2px solid #b8e4ff;outline-offset:3px}
 .kingdom-recruit-button span{text-align:center}
 .kingdom-army-note{margin:10px 2px 0;color:#8fa1b4;font-size:8px;line-height:1.55}
 @media(max-width:360px){.kingdom-building-grid{grid-template-columns:1fr}.player-pills{gap:4px}.player-pills .level-pill{padding:5px 6px;font-size:7px}.kingdom-recruit-button{min-width:92px}}
+
+
+/* Territory expansion and daily quest */
+.kingdom-territory-panel,.kingdom-quest-panel{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #8eafd02a;border-radius:13px;background:linear-gradient(145deg,#1d2b3c,#121b29)}
+.territory-map-art{position:relative;display:grid;place-items:center;flex:0 0 106px;height:104px;overflow:hidden;border:1px solid #d6b66b3b;border-radius:11px;background:radial-gradient(ellipse at 50% 45%,#537b56,#243e37 65%,#172b2b)}
+.territory-map-art:before,.territory-map-art:after{content:"";position:absolute;width:130px;height:26px;border:1px solid #c5b77c33;border-radius:50%;transform:rotate(-25deg)}
+.territory-map-art:after{transform:rotate(35deg)}
+.territory-map-art span{z-index:1;font-size:37px;filter:drop-shadow(0 3px 3px #0009)}
+.territory-map-art i{position:absolute;font-style:normal;font-size:15px}
+.territory-map-art i:nth-of-type(1){top:9px;left:9px}.territory-map-art i:nth-of-type(2){right:8px;top:15px}.territory-map-art i:nth-of-type(3){bottom:8px;left:10px}.territory-map-art i:nth-of-type(4){right:8px;bottom:9px}
+.territory-copy{flex:1;min-width:0}
+.territory-copy>strong,.quest-content>strong{color:#e9d39b;font-size:12px}
+.territory-copy p,.quest-content p{margin:5px 0 9px;color:#9eafc2;font-size:9px;line-height:1.45}
+.territory-copy .kingdom-build-button{padding:8px 7px}
+.kingdom-quest-panel{gap:10px}
+.quest-seal{flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;border:1px solid #d6b66b44;border-radius:10px;background:#d6b66b13;font-size:20px}
+.quest-content{flex:1;min-width:0}
+.quest-content p{margin-bottom:7px}
+.quest-progress{height:7px;overflow:hidden;border-radius:8px;background:#ffffff14}
+.quest-progress span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#9b743b,#f0d99c);transition:width .25s ease}
+.quest-content small{display:block;margin-top:6px;color:#aab8c7;font-size:7px;font-weight:800;letter-spacing:.35px}
+.kingdom-claim-button{flex:0 0 auto;padding:10px 11px;border:1px solid #d6b66b88;border-radius:8px;background:linear-gradient(145deg,#e8d49a,#a77b3d);color:#2b2114;font-size:8px;font-weight:950;letter-spacing:.5px}
+.kingdom-claim-button:disabled{opacity:.42;filter:grayscale(.7)}
+@media(max-width:360px){.kingdom-territory-panel{align-items:stretch;flex-direction:column}.territory-map-art{flex-basis:auto;height:82px}.kingdom-quest-panel{gap:7px;padding:9px}.quest-seal{flex-basis:30px;width:30px;height:30px;font-size:16px}.kingdom-claim-button{padding:8px}}
