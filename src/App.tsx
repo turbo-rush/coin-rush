@@ -6,6 +6,8 @@ import KingdomScene from "./KingdomScene";
 
 type Tab = "empire" | "battle" | "solo" | "ranking" | "social";
 type LeaderboardProfile = { id: string; username: string; rating: number; wins: number; losses: number };
+type SeasonBoardEntry = { rank: number; player_id: string; username: string; points: number; wins: number; losses: number; matches: number };
+type SeasonOverview = { season_id: string; season_number: number; season_name: string; starts_at: string; ends_at: string; own_points: number; own_wins: number; own_losses: number; own_draws: number; own_matches: number; own_rank: number | null; leaderboard: SeasonBoardEntry[] };
 type AllianceInfo = { alliance_id: string; alliance_name: string; invite_code: string; member_count: number; member_role: "leader" | "member" };
 type BuildingKey = "castleLevel" | "farmLevel" | "barracksLevel" | "wallLevel" | "forgeLevel";
 type TroopKey = "swordsmen" | "archers" | "knights";
@@ -60,6 +62,8 @@ export default function App() {
   const [leaderboard, setLeaderboard] = useState<LeaderboardProfile[]>([]);
   const [leaderboardLoading, setLeaderboardLoading] = useState(false);
   const [leaderboardError, setLeaderboardError] = useState("");
+  const [seasonOverview, setSeasonOverview] = useState<SeasonOverview | null>(null);
+  const [seasonError, setSeasonError] = useState("");
   const [alliance, setAlliance] = useState<AllianceInfo | null>(null);
   const [allianceName, setAllianceName] = useState("");
   const [allianceCode, setAllianceCode] = useState("");
@@ -163,7 +167,16 @@ export default function App() {
       } else {
         setLeaderboard((data ?? []) as LeaderboardProfile[]);
       }
-      setLeaderboardLoading(false);
+      const { data: seasonData, error: seasonLoadError } = await db.rpc("get_ranked_season_overview");
+      if (!cancelled) {
+        if (seasonLoadError) { setSeasonError("Season data unavailable. Apply the Ranked Seasons SQL migration in Supabase."); }
+        else {
+          const seasonRow = Array.isArray(seasonData) ? seasonData[0] : seasonData;
+          setSeasonOverview((seasonRow as SeasonOverview | undefined) ?? null);
+          setSeasonError("");
+        }
+        setLeaderboardLoading(false);
+      }
     };
 
     void loadLeaderboard(client);
@@ -378,7 +391,7 @@ export default function App() {
 
       {tab === "solo" && <SoloTraining />}
 
-      {tab === "ranking" && <section className="feature-page"><KingdomScene variant="ranking" compact /><span className="section-kicker">SEASON ZERO</span><h2>Hall of Lords</h2><p>The strongest rulers of the realm, ranked by live server rating.</p>{leaderboardLoading && <div className="notice-card">Loading global leaderboard...</div>}{leaderboardError && <div className="notice-card">{leaderboardError}</div>}{!leaderboardLoading && !leaderboardError && leaderboard.length > 0 && <><div className="rank-preview"><span>YOUR CURRENT RANK</span><strong>{(() => { const index = leaderboard.findIndex((player) => player.id === currentUserId); return index >= 0 ? `#${index + 1}` : "NOT IN TOP 20"; })()}</strong><small>{leaderboard.find((player) => player.id === currentUserId)?.username ?? "Your profile is outside the top 20"} · Rating {leaderboard.find((player) => player.id === currentUserId)?.rating ?? "—"}</small></div><div className="leaderboard-list">{leaderboard.map((player, index) => <div className={player.id === currentUserId ? "rank-row current-player" : "rank-row"} key={player.id}><span>{String(index + 1).padStart(2, "0")}</span><b>{player.username}{player.id === currentUserId ? " (YOU)" : ""}<small>{player.wins} W · {player.losses} L</small></b><strong>{player.rating.toLocaleString("en-US")} RP</strong></div>)}</div></>}{!leaderboardLoading && !leaderboardError && leaderboard.length === 0 && <div className="notice-card">No player profiles found yet. Your profile will appear here once it is available.</div>}{authStatus !== "online" && <div className="notice-card">Connect to your online profile to view the live leaderboard.</div>}</section>}
+      {tab === "ranking" && <section className="feature-page"><KingdomScene variant="ranking" compact /><span className="section-kicker">SEASON ZERO</span><h2>Hall of Lords</h2><p>The strongest rulers of the realm, ranked by live server rating.</p>{seasonError && <div className="notice-card">{seasonError}</div>}{seasonOverview && <section className="season-panel"><div className="season-panel-head"><div><span className="section-kicker">LIVE COMPETITION</span><h3>{seasonOverview.season_name}</h3></div><span className="season-live-tag">ACTIVE · 28 DAYS</span></div><p className="season-dates">Ends {new Date(seasonOverview.ends_at).toLocaleDateString()}</p><div className="season-metrics"><div><small>YOUR PLACE</small><strong>{seasonOverview.own_rank ? `#${seasonOverview.own_rank}` : "—"}</strong></div><div><small>SEASON POINTS</small><strong>{seasonOverview.own_points}</strong></div><div><small>W · L · D</small><strong>{seasonOverview.own_wins} · {seasonOverview.own_losses} · {seasonOverview.own_draws}</strong></div></div><div className="season-reward-note">🏆 End-of-season titles: Champion (1st), Vanguard (Top 3), Elite Sovereign (Top 10), Veteran Lord (Top 50).</div>{seasonOverview.leaderboard.length > 0 && <div className="season-mini-board">{seasonOverview.leaderboard.slice(0,5).map((player) => <div key={player.player_id}><span>#{player.rank} {player.username}</span><strong>{player.points} PTS</strong></div>)}</div>}</section>}{leaderboardLoading && <div className="notice-card">Loading global leaderboard...</div>}{leaderboardError && <div className="notice-card">{leaderboardError}</div>}{!leaderboardLoading && !leaderboardError && leaderboard.length > 0 && <><div className="rank-preview"><span>YOUR CURRENT RANK</span><strong>{(() => { const index = leaderboard.findIndex((player) => player.id === currentUserId); return index >= 0 ? `#${index + 1}` : "NOT IN TOP 20"; })()}</strong><small>{leaderboard.find((player) => player.id === currentUserId)?.username ?? "Your profile is outside the top 20"} · Rating {leaderboard.find((player) => player.id === currentUserId)?.rating ?? "—"}</small></div><div className="leaderboard-list">{leaderboard.map((player, index) => <div className={player.id === currentUserId ? "rank-row current-player" : "rank-row"} key={player.id}><span>{String(index + 1).padStart(2, "0")}</span><b>{player.username}{player.id === currentUserId ? " (YOU)" : ""}<small>{player.wins} W · {player.losses} L</small></b><strong>{player.rating.toLocaleString("en-US")} RP</strong></div>)}</div></>}{!leaderboardLoading && !leaderboardError && leaderboard.length === 0 && <div className="notice-card">No player profiles found yet. Your profile will appear here once it is available.</div>}{authStatus !== "online" && <div className="notice-card">Connect to your online profile to view the live leaderboard.</div>}</section>}
 
       {tab === "social" && <section className="feature-page"><KingdomScene variant="social" compact /><span className="section-kicker">ROYAL DIPLOMACY</span><h2>Royal Alliances</h2><p>Found a house, invite other rulers with a code, or join an existing alliance.</p>
         <div className="ruler-dossier"><div className="dossier-heading"><span>👑</span><div><small>ROYAL IDENTITY</small><strong>Ruler dossier</strong></div><b>{authStatus === "online" ? "CONNECTED" : "LOCAL"}</b></div><div className="dossier-name">The Crown Realm</div><div className="dossier-stats"><div><small>KEEP LEVEL</small><strong>{save.castleLevel}</strong></div><div><small>KINGDOM POWER</small><strong>{fmt(combatPower)}</strong></div><div><small>REALM LANDS</small><strong>{save.territoryLevel}</strong></div><div><small>ROYAL ARMY</small><strong>{fmt(save.swordsmen + save.archers + save.knights)}</strong></div></div><div className="dossier-footer"><span>GOLD GATHERED</span><strong>{fmt(save.totalMined)}</strong><span>ACHIEVEMENTS</span><strong>{save.claimedAchievements.length}/{achievements.length}</strong></div></div>
