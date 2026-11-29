@@ -121,11 +121,6 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!supabase || authStatus !== "online" || !currentUserId) return;
-    void supabase.from("profiles").update({ combat_power: combatPower }).eq("id", currentUserId);
-  }, [combatPower, authStatus, currentUserId]);
-
-  useEffect(() => {
     if (tab !== "ranking" || authStatus !== "online") return;
     const client = supabase;
     if (!client) return;
@@ -226,7 +221,7 @@ export default function App() {
       return;
     }
     setSave((current) => ({ ...current, coins: current.coins - unit.cost, [key]: current[key] + 1 }));
-    setNotice(`${unit.name.slice(0, -1)} recruited. Your army grows stronger!`);
+    setNotice(`${unit.name} recruited. Your army grows stronger!`);
   }
 
   function activateRush() {
@@ -269,7 +264,7 @@ export default function App() {
         <section className="kingdom-building-grid">{buildings.map((building) => <article className="kingdom-building-card" key={building.key}><div className="kingdom-building-top"><span className="kingdom-building-icon">{building.icon}</span><span className="kingdom-building-level">LVL {building.level}</span></div><h3>{building.name}</h3><p>{building.detail}</p><button className="kingdom-build-button" onClick={() => upgradeBuilding(building.key)} disabled={save.coins < building.cost}><span>UPGRADE</span><strong>◈ {fmt(building.cost)}</strong></button></article>)}</section>
 
         <section className="section-heading kingdom-section-heading"><div><span className="section-kicker">DEFEND THE CROWN</span><h2>Royal army</h2></div><span className="tiny-tag">{save.swordsmen + save.archers + save.knights} TROOPS</span></section>
-        <section className="kingdom-army-panel"><div className="kingdom-army-summary"><div><span>ARMY STRENGTH</span><strong>⚔ {fmt(save.swordsmen * 4 + save.archers * 5 + save.knights * 12)}</strong></div><div><span>COMBAT POWER</span><strong>{fmt(combatPower)}</strong></div><div><span>REGIMENTS</span><strong>{save.swordsmen + save.archers + save.knights}</strong></div></div><div className="kingdom-troop-list">{army.map((unit) => <article className="kingdom-troop-card" key={unit.key}><div className="kingdom-troop-icon">{unit.icon}</div><div className="kingdom-troop-info"><strong>{unit.name}</strong><small>{unit.count} recruited · +{unit.power} CP each</small></div><button className="kingdom-recruit-button" onClick={() => recruitTroop(unit.key)} disabled={save.coins < unit.cost || (unit.key === "knights" && save.barracksLevel < 2)}><span>RECRUIT</span><strong>◈ {fmt(unit.cost)}</strong></button></article>)}</div><p className="kingdom-army-note">Your army and fortifications contribute to Combat Power used by Ranked matchmaking. Troops are not consumed in training or Ranked battles.</p></section>
+        <section className="kingdom-army-panel"><div className="kingdom-army-summary"><div><span>ARMY STRENGTH</span><strong>⚔ {fmt(save.swordsmen * 4 + save.archers * 5 + save.knights * 12)}</strong></div><div><span>KINGDOM POWER</span><strong>{fmt(combatPower)}</strong></div><div><span>REGIMENTS</span><strong>{save.swordsmen + save.archers + save.knights}</strong></div></div><div className="kingdom-troop-list">{army.map((unit) => <article className="kingdom-troop-card" key={unit.key}><div className="kingdom-troop-icon">{unit.icon}</div><div className="kingdom-troop-info"><strong>{unit.name}</strong><small>{unit.count} recruited · +{unit.power} CP each</small></div><button className="kingdom-recruit-button" onClick={() => recruitTroop(unit.key)} disabled={save.coins < unit.cost || (unit.key === "knights" && save.barracksLevel < 2)}><span>RECRUIT</span><strong>◈ {fmt(unit.cost)}</strong></button></article>)}</div><p className="kingdom-army-note">Kingdom Power tracks your local buildings and army progression. Secure Ranked Combat Power remains server-controlled; troops are not consumed in battles.</p></section>
 
         <section className="rush-panel"><div><span className="section-kicker">ROYAL DECREE</span><h2>Golden Age</h2><p>{rushActive ? "Golden Age is active! Your treasury earns double gold." : "Spend 25 vitality to double gold production for 20 seconds."}</p></div><button className={rushActive ? "rush-button active-rush" : "rush-button"} onClick={activateRush} disabled={rushActive}>👑 {rushActive ? "ACTIVE" : "PROCLAIM"}</button></section>
 
